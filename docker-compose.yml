@@ -1,0 +1,68 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: scraper
+      POSTGRES_PASSWORD: scraper
+      POSTGRES_DB: property_scraper
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scraper -d property_scraper"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build: .
+    env_file: .env.example
+    environment:
+      DATABASE_URL: postgresql+psycopg://scraper:scraper@db:5432/property_scraper
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python", "-m", "property_scraper.cli", "migrate"]
+
+  scraper-fixture:
+    build: .
+    env_file: .env.example
+    environment:
+      DATABASE_URL: postgresql+psycopg://scraper:scraper@db:5432/property_scraper
+      SCRAPER_FIXTURE_DIR: /app/tests/fixtures
+      SCRAPER_MAX_PAGES: "1"
+      METRICS_ENABLED: "false"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - ./tests/fixtures:/app/tests/fixtures:ro
+    command: ["python", "-m", "property_scraper.cli", "crawl", "--fixture"]
+
+  test:
+    build: .
+    env_file: .env.example
+    environment:
+      DATABASE_URL: postgresql+psycopg://scraper:scraper@db:5432/property_scraper
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["pytest", "-v"]
+
+  web:
+    build: .
+    env_file: .env.example
+    environment:
+      DATABASE_URL: postgresql+psycopg://scraper:scraper@db:5432/property_scraper
+      WEB_PORT: "8000"
+      WEB_HOST: "0.0.0.0"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "8000:8000"
+    command: ["python", "-m", "property_scraper.web.app"]
+
+volumes:
+  pgdata:

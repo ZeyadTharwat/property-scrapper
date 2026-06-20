@@ -1,0 +1,43 @@
+[
+  {
+    "source": "onthemarket",
+    "external_id": "19407938",
+    "url": "https://www.onthemarket.com/details/19407938/",
+    "address": "Islington, London N1",
+    "asking_price": "785000.00",
+    "asking_price_raw": "£785,000",
+    "property_type": "Terraced",
+    "property_type_raw": "Terraced house",
+    "bedrooms": 3,
+    "bedrooms_raw": "3",
+    "description": "A beautifully presented three bedroom terraced house in the heart of Islington with a private rear garden and excellent transport links.",
+    "estate_agent": "Foxtons Islington",
+    "images": [
+      "https://media.onthemarket.com/properties/19407938/image-0-480x320.jpg",
+      "https://media.onthemarket.com/properties/19407938/image-1-480x320.jpg"
+    ],
+    "status": "active",
+    "first_seen_at": "2026-06-18T10:00:00+00:00",
+    "last_seen_at": "2026-06-18T10:00:00+00:00"
+  },
+  {
+    "source": "onthemarket",
+    "external_id": "19407939",
+    "url": "https://www.onthemarket.com/details/19407939/",
+    "address": "Southville, Bristol, BS3",
+    "asking_price": "529995.00",
+    "asking_price_raw": "£529,995",
+    "property_type": "Terraced",
+    "property_type_raw": "Terraced house",
+    "bedrooms": 3,
+    "bedrooms_raw": "3",
+    "description": "A charming three bedroom terraced home close to local amenities and the city centre.",
+    "estate_agent": "Keller Williams Bristol",
+    "images": [
+      "https://media.onthemarket.com/properties/19407939/image-0-480x320.jpg"
+    ],
+    "status": "active",
+    "first_seen_at": "2026-06-18T10:00:00+00:00",
+    "last_seen_at": "2026-06-18T10:00:00+00:00"
+  }
+]

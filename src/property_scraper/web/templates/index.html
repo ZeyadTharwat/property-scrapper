@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>scraper</title>
+  <style>
+    body { font: 14px/1.4 monospace; margin: 24px; max-width: 960px; color: #111; background: #fff; }
+    h1 { font-size: 16px; font-weight: bold; margin: 0 0 16px; }
+    h2 { font-size: 14px; font-weight: bold; margin: 24px 0 8px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+    label { display: block; margin-bottom: 12px; }
+    input[type=url], input[type=number], select { font: inherit; width: 100%; max-width: 520px; padding: 4px; border: 1px solid #999; }
+    button { font: inherit; padding: 4px 12px; border: 1px solid #999; background: #eee; cursor: pointer; }
+    button:hover { background: #ddd; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+    .row label { flex: 1; min-width: 200px; }
+    .msg { margin: 12px 0; padding: 8px; border: 1px solid #999; background: #f6f6f6; }
+    .msg.err { border-color: #c00; background: #fff0f0; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #f0f0f0; }
+    .muted { color: #666; font-size: 12px; }
+    a { color: #00c; }
+    img { max-width: 80px; max-height: 50px; display: block; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<h1>onthemarket scraper</h1>
+
+{% if error %}
+<p class="msg err">{{ error }}</p>
+{% endif %}
+
+{% if job and job.status == "running" %}
+<p class="msg" id="status">running crawl…</p>
+<script>
+  const id = "{{ job.id }}";
+  const tick = () => fetch("/status/" + id).then(r => r.json()).then(d => {
+    const el = document.getElementById("status");
+    if (d.status === "running") return;
+    el.textContent = d.status + (d.message ? " — " + d.message : "");
+    if (d.status === "done") setTimeout(() => location.href = "/", 800);
+    else el.className = "msg err";
+  });
+  setInterval(tick, 1000);
+</script>
+{% elif job %}
+<p class="msg {% if job.status != 'done' %}err{% endif %}">{{ job.status }} — {{ job.message }}</p>
+{% endif %}
+
+<h2>run</h2>
+<form method="post" action="/run">
+  <label>search url<br>
+    <input type="url" name="url" value="{{ default_url }}" required>
+  </label>
+  <div class="row">
+    <label>mode<br>
+      <select name="mode">
+        <option value="fixture" selected>fixture (offline)</option>
+        <option value="live">live</option>
+      </select>
+    </label>
+    <label>pages<br>
+      <input type="number" name="max_pages" value="1" min="1" max="5">
+    </label>
+    <label>&nbsp;<br><button type="submit">run</button></label>
+  </div>
+  <p class="muted">fixture reads tests/fixtures/*.html. live often gets blocked.</p>
+</form>
+
+<h2>listings ({{ rows|length }})</h2>
+{% if rows %}
+<table>
+  <tr>
+    <th>id</th>
+    <th>address</th>
+    <th>price</th>
+    <th>beds</th>
+    <th>type</th>
+    <th>agent</th>
+    <th>images</th>
+  </tr>
+  {% for row in rows %}
+  {% set l = row.listing %}
+  <tr>
+    <td><a href="{{ l.url }}" target="_blank">{{ l.external_id }}</a></td>
+    <td>{{ l.address or "—" }}</td>
+    <td>{% if l.asking_price %}£{{ "{:,.0f}".format(l.asking_price) }}{% else %}{{ l.asking_price_raw or "—" }}{% endif %}</td>
+    <td>{{ l.bedrooms if l.bedrooms is not none else "—" }}</td>
+    <td>{{ l.property_type or "—" }}</td>
+    <td>{{ l.estate_agent or "—" }}</td>
+    <td>
+      {% for img in row.images[:2] %}
+      <img src="{{ img.image_url }}" alt="">
+      {% endfor %}
+      {% if row.images|length > 2 %}<span class="muted">+{{ row.images|length - 2 }}</span>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">no rows yet</p>
+{% endif %}
+
+<h2>recent runs</h2>
+{% if runs %}
+<table>
+  <tr><th>time</th><th>mode</th><th>status</th><th>upserted</th><th>blocked</th></tr>
+  {% for r in runs %}
+  <tr>
+    <td>{{ r.started_at.strftime("%Y-%m-%d %H:%M") if r.started_at else "—" }}</td>
+    <td>{{ r.mode }}</td>
+    <td>{{ r.status }}</td>
+    <td>{{ r.listings_upserted }}</td>
+    <td>{{ "yes" if r.blocked_detected else "no" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">no runs yet</p>
+{% endif %}
+
+</body>
+</html>
